@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="es-CO">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calendario de vencimientos</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+<header class="encabezado">
+  <h1>Calendario de vencimientos</h1>
+  <p id="nombre-firma"></p>
+</header>
+<p class="aviso-datos"><strong>Los datos están solo en este navegador.</strong> <span id="ultimo-respaldo"></span></p>
+
+<nav class="pasos" aria-label="Pasos del registro">
+  <button type="button" data-paso="firma"><span class="numero">1</span> Firma</button>
+  <button type="button" data-paso="equipo"><span class="numero">2</span> Equipo <span id="total-equipo"></span></button>
+  <button type="button" data-paso="clientes"><span class="numero">3</span> Clientes <span id="total-clientes"></span></button>
+  <button type="button" data-paso="respaldo"><span class="numero">4</span> Respaldo</button>
+</nav>
+
+<main>
+  <div id="mensaje" class="mensaje" role="status" aria-live="polite"></div>
+
+  <section id="paso-firma">
+    <h2 tabindex="-1">Datos de la firma</h2>
+    <form id="form-firma">
+      <label>Nombre de la firma <input name="nombre" required maxlength="150" autocomplete="organization"></label>
+      <div class="campo">
+        <label for="firma-nit">NIT sin dígito de verificación</label>
+        <input id="firma-nit" name="nit" required maxlength="20" autocomplete="off" aria-describedby="firma-nit-ayuda">
+        <p id="firma-nit-ayuda" class="ayuda" aria-live="polite"></p>
+      </div>
+      <label>Ciudad <input name="ciudad" required maxlength="80" list="lista-municipios"></label>
+      <label>Correo <input name="correo" type="email" required maxlength="150" autocomplete="email"></label>
+      <div class="acciones"><button class="principal">Guardar y seguir con el equipo</button></div>
+    </form>
+  </section>
+
+  <section id="paso-equipo" hidden>
+    <h2 tabindex="-1">Equipo</h2>
+    <form id="form-equipo">
+      <h3 id="titulo-equipo">Agregar persona</h3>
+      <label>Nombre <input name="nombre" required maxlength="100" autocomplete="off"></label>
+      <label>Rol <input name="rol" required maxlength="60" list="lista-roles" autocomplete="off"></label>
+      <label>Correo <input name="correo" type="email" required maxlength="150" autocomplete="off"></label>
+      <div class="acciones">
+        <button class="principal">Guardar persona</button>
+        <button type="button" id="cancelar-equipo" hidden>Cancelar edición</button>
+      </div>
+    </form>
+    <h3>Personas registradas</h3>
+    <ul id="lista-equipo" class="lista"></ul>
+    <div class="acciones"><button type="button" data-ir="clientes">Seguir con los clientes</button></div>
+  </section>
+
+  <section id="paso-clientes" hidden>
+    <h2 tabindex="-1">Clientes</h2>
+    <div class="modos">
+      <button type="button" data-modo="uno" aria-pressed="true">Uno a uno</button>
+      <button type="button" data-modo="lista" aria-pressed="false">Pegar una lista</button>
+    </div>
+
+    <form id="form-cliente">
+      <h3 id="titulo-cliente">Agregar cliente</h3>
+      <p class="ayuda">Nombre y NIT son obligatorios. Lo demás se puede completar después.</p>
+      <label>Nombre o razón social <input name="nombre" required maxlength="150" autocomplete="off"></label>
+      <fieldset>
+        <legend>Tipo</legend>
+        <label><input type="radio" name="tipo" value="juridica"> Persona jurídica</label>
+        <label><input type="radio" name="tipo" value="natural"> Persona natural</label>
+      </fieldset>
+      <div class="campo">
+        <label for="cliente-nit">NIT sin dígito de verificación</label>
+        <input id="cliente-nit" name="nit" required maxlength="20" autocomplete="off" aria-describedby="cliente-nit-ayuda">
+        <p id="cliente-nit-ayuda" class="ayuda" aria-live="polite"></p>
+      </div>
+      <label>Responsable <select name="responsable"></select></label>
+      <div class="campo">
+        <label for="municipio">Municipios donde tiene ingresos</label>
+        <div class="en-linea">
+          <input id="municipio" list="lista-municipios" maxlength="80" autocomplete="off">
+          <button type="button" id="agregar-municipio">Agregar</button>
+        </div>
+        <ul id="municipios-elegidos" class="fichas"></ul>
+      </div>
+      <h4>Perfil tributario</h4>
+      <div class="preguntas">
+        <fieldset><legend>¿Es gran contribuyente?</legend>
+          <label><input type="radio" name="granContribuyente" value="si"> Sí</label>
+          <label><input type="radio" name="granContribuyente" value="no"> No</label></fieldset>
+        <fieldset><legend>¿Está en Régimen Simple?</legend>
+          <label><input type="radio" name="regimenSimple" value="si"> Sí</label>
+          <label><input type="radio" name="regimenSimple" value="no"> No</label></fieldset>
+        <fieldset><legend>¿Es agente de retención?</legend>
+          <label><input type="radio" name="agenteRetencion" value="si"> Sí</label>
+          <label><input type="radio" name="agenteRetencion" value="no"> No</label></fieldset>
+        <fieldset><legend>¿Tiene empleados?</legend>
+          <label><input type="radio" name="tieneEmpleados" value="si"> Sí</label>
+          <label><input type="radio" name="tieneEmpleados" value="no"> No</label></fieldset>
+      </div>
+      <fieldset><legend>IVA</legend>
+        <label><input type="radio" name="iva" value="bimestral"> Bimestral</label>
+        <label><input type="radio" name="iva" value="cuatrimestral"> Cuatrimestral</label>
+        <label><input type="radio" name="iva" value="no_responsable"> No responsable</label></fieldset>
+      <div class="acciones">
+        <button class="principal">Guardar cliente</button>
+        <button type="button" id="cancelar-cliente" hidden>Cancelar edición</button>
+      </div>
+    </form>
+
+    <form id="form-lista" hidden>
+      <h3>Pegar una lista</h3>
+      <p class="ayuda">Un cliente por línea: nombre y NIT. Puedes copiar las dos columnas desde Excel. Si el NIT trae dígito de verificación, sepáralo con guion.</p>
+      <label>Lista de clientes
+        <textarea name="texto" rows="7" required placeholder="Ejemplo Uno S.A.S.; 900000001&#10;Ejemplo Dos Ltda.; 900000015"></textarea></label>
+      <label>Responsable para toda la lista <select name="responsable"></select></label>
+      <div class="acciones"><button>Revisar lista</button></div>
+      <div id="vista-previa" aria-live="polite"></div>
+    </form>
+
+    <h3>Clientes registrados</h3>
+    <ul id="lista-clientes" class="lista"></ul>
+    <div class="acciones"><button type="button" data-ir="respaldo">Seguir con el respaldo</button></div>
+  </section>
+
+  <section id="paso-respaldo" hidden>
+    <h2 tabindex="-1">Respaldo</h2>
+    <p>Si borras los datos del navegador o cambias de equipo, pierdes el registro. Descarga un respaldo cada vez que hagas cambios.</p>
+    <h3>Exportar</h3>
+    <p class="ayuda">El archivo contiene datos de tus clientes. Guárdalo en un lugar privado.</p>
+    <div class="acciones"><button type="button" id="exportar" class="principal">Descargar respaldo</button></div>
+    <h3>Importar</h3>
+    <p class="ayuda">El archivo reemplaza todo lo que hay en este navegador. Te pedimos confirmar antes.</p>
+    <label>Archivo de respaldo <input type="file" id="importar" accept=".json,application/json"></label>
+    <h3>Datos de prueba</h3>
+    <p class="ayuda">Carga una firma, dos personas y cuatro clientes ficticios. Solo funciona con el registro vacío.</p>
+    <div class="acciones">
+      <button type="button" id="cargar-ejemplo">Cargar datos ficticios</button>
+      <button type="button" id="borrar-todo" class="peligro">Borrar todos los datos</button>
+    </div>
+  </section>
+</main>
+
+<datalist id="lista-roles"><option value="Socio"><option value="Contador"><option value="Auxiliar contable"><option value="Revisor fiscal"><option value="Asistente"></datalist>
+<datalist id="lista-municipios"></datalist>
+<noscript>Esta herramienta necesita JavaScript activo.</noscript>
+<script src="app.js"></script>
+</body>
+</html>
